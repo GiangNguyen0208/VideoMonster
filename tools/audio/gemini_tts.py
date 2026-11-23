@@ -161,7 +161,13 @@ class GeminiTTS(BaseTool):
 
             # Hold the client: a temporary one can be garbage-collected (closing
             # its HTTP session) before interactions.create sends the request.
-            client = get_genai_client()
+            # The 3.8 TTS models are only served on v1beta; the SDK default
+            # (v1) answers 404 "model not found".
+            from google.genai import types as genai_types
+
+            client = get_genai_client(
+                http_options=genai_types.HttpOptions(api_version="v1beta")
+            )
             result = client.interactions.create(**request)
             audio = getattr(result, "output_audio", None)
             if not audio or not getattr(audio, "data", None):
